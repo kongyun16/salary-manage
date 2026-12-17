@@ -6,7 +6,7 @@
   "scripts": {
     "build": "vite build",
     "start": "npm run build && electron .",
-    "package": "npm run build && electron-packager . SalaryManage --platform=win32 --arch=x64 --out=release --overwrite --ignore=^/release"
+    "package": "npm run build && electron-packager . SalaryManage --platform=win32 --arch=x64 --out=release --overwrite && node check-package.cjs"
   },
   "devDependencies": {
     "@electron/packager": "^18.4.4",
