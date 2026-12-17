@@ -10,6 +10,18 @@ module.exports = function open(file) {
     )
   `)
   const actions = {
+    record({ title, items }) {
+      db.prepare('INSERT INTO payroll(title,data) VALUES(?,?)').run(
+        title,
+        JSON.stringify(items),
+      )
+    },
+    history() {
+      return db
+        .prepare('SELECT * FROM payroll ORDER BY id DESC')
+        .all()
+        .map(({ id, title, data }) => ({ id, title, items: JSON.parse(data) }))
+    },
     list() {
       return db
         .prepare('SELECT id,data FROM people ORDER BY id DESC')

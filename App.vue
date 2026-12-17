@@ -38,11 +38,61 @@ async function remove(person) {
   await api.invoke('remove', person.id)
   await refresh()
 }
+const page = ref('人员管理')
+const rows = ref<any[]>([])
+const title = ref('')
+const batch = ref('')
+const history = ref<any[]>([])
+function start() {
+  rows.value = people.value
+    .filter((p) => selected.value.includes(p.id))
+    .map((p) => ({ ...p, card: p.cards[0], amount: '', paid: '' }))
+  title.value =
+    new Date().toLocaleDateString('zh-CN').replaceAll('/', '-') + ' 工资表'
+  batch.value = ''
+  page.value = '制作工资表'
+}
+function cents(value) {
+  if (!/^\d{1,9}(\.\d{1,2})?$/.test(String(value)))
+    throw Error('金额请填写非负数字，最多两位小数')
+  return Math.round(Number(value) * 100)
+}
+function applyBatch() {
+  cents(batch.value)
+  rows.value.forEach((r) => (r.amount = batch.value))
+}
+function snapshot() {
+  if (!title.value.trim() || !rows.value.length)
+    throw Error('请填写标题并选择人员')
+  const items = rows.value.map(
+    ({ name, identity, phone, card, amount, paid }) => {
+      if (!card) throw Error(name + ' 缺少银行卡')
+      const due = cents(amount)
+      const sent = paid === '' ? null : cents(paid)
+      if (sent !== null && sent > due)
+        throw Error(name + ' 已发金额超过应发金额')
+      return { name, identity, phone, card, due, sent }
+    },
+  )
+  return JSON.parse(JSON.stringify({ title: title.value, items }))
+}
+async function showHistory() {
+  history.value = await api.invoke('history')
+  page.value = '历史记录'
+}
+async function saveBatch() {
+  await api.invoke('record', snapshot())
+  await showHistory()
+}
 </script>
 <template>
-  <header><strong>工薪助手</strong><span>人员管理</span></header>
+  <header>
+    <strong>工薪助手</strong><button @click="page = '人员管理'">人员管理</button
+    ><button v-if="rows.length" @click="page = '制作工资表'">工资草稿</button
+    ><button @click="showHistory">历史记录</button>
+  </header>
   <main>
-    <section>
+    <section v-if="page === '人员管理'">
       <div class="bar">
         <h1>人员档案 · {{ people.length }}</h1>
         <input v-model="query" placeholder="姓名、手机号或身份证号" />
@@ -89,6 +139,92 @@ async function remove(person) {
           </tr>
         </tbody>
       </table>
+      <div class="bar">
+        <span>已选 {{ selected.length }} 人</span
+        ><button @click="selected = visible.map((p) => p.id)">
+          全选当前结果</button
+        ><button @click="selected = []">清空选择</button
+        ><button class="primary" :disabled="!selected.length" @click="start">
+          制作工资表
+        </button>
+      </div>
+    </section>
+    <section v-else-if="page === '制作工资表'">
+      <div class="bar">
+        <input v-model="title" aria-label="工资表标题" /><input
+          v-model="batch"
+          placeholder="统一应发金额"
+        /><button @click="applyBatch">应用到全部</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>收款卡 / 户名</th>
+            <th>应发（元）</th>
+            <th>已发（选填）</th>
+            <th>下欠</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="r in rows" :key="r.id">
+            <td>{{ r.name }}</td>
+            <td>
+              <select v-if="r.cards.length" v-model="r.card">
+                <option v-for="c in r.cards" :value="c">
+                  {{ c.bank }} {{ mask(c.number) }} · {{ c.owner }}
+                </option></select
+              ><span v-else>请返回档案补卡后重新选择</span>
+            </td>
+            <td>
+              <input type="number" min="0" step=".01" v-model="r.amount" />
+            </td>
+            <td><input type="number" min="0" step=".01" v-model="r.paid" /></td>
+            <td>
+              {{
+                r.paid === '' || r.amount === ''
+                  ? '—'
+                  : (r.amount - r.paid).toFixed(2)
+              }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="bar">
+        <b
+          >应发合计 ¥
+          {{
+            (
+              rows.reduce(
+                (sum, r) => sum + Math.round(Number(r.amount) * 100),
+                0,
+              ) / 100
+            ).toFixed(2)
+          }}</b
+        ><button class="primary" @click="saveBatch">保存到历史记录</button>
+      </div>
+    </section>
+    <section v-else>
+      <h1>历史记录</h1>
+      <p v-if="!history.length">还没有保存过工资表</p>
+      <article v-for="record in history" :key="record.id">
+        <div class="bar">
+          <b
+            >{{ record.title }} · {{ record.items.length }} 人 · ¥
+            {{
+              (record.items.reduce((sum, r) => sum + r.due, 0) / 100).toFixed(2)
+            }}</b
+          >
+        </div>
+        <details>
+          <summary>查看明细</summary>
+          <p v-for="r in record.items">
+            {{ r.name }} · {{ r.card.bank }} {{ mask(r.card.number) }} · 应发
+            {{ r.due / 100 }} 元 · 已发
+            {{ r.sent === null ? '未填' : r.sent / 100 }}
+          </p>
+        </details>
+      </article>
     </section>
     <dialog ref="editor">
       <form v-if="draft" @submit.prevent="save">
