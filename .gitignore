@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+*.db*
+*.sqlite*
+*.xlsx
+*.jpg
+*.png
+.env*

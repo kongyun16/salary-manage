@@ -1,0 +1,23 @@
+{
+  "name": "salary-manage",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "build": "vite build",
+    "start": "npm run build && electron .",
+    "package": "npm run build && electron-packager . SalaryManage --platform=win32 --arch=x64 --out=release --overwrite --ignore=^/release"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "electron": "^39.8.10",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vue": "^3.5.47"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}
