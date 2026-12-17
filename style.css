@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#1a3047;font:15px "Microsoft YaHei",sans-serif}
+header,.bar{display:flex;align-items:center;gap:14px}
+header{padding:18px 5%;background:#142f48;color:white}
+strong{font-size:22px;margin-right:32px}
+main{width:92%;margin:36px auto}
+section,dialog{background:white;padding:26px;border:1px solid #dde5eb;border-radius:14px}
+dialog{width:620px;color:inherit}
+dialog::backdrop{background:#102c4655}
+.bar{margin:18px 0;flex-wrap:wrap}
+h1,.bar>:first-child{margin-right:auto}
+input,select,button{font:inherit;color:inherit;padding:9px 12px;border:1px solid #ced9e2;border-radius:7px;background:white;max-width:100%}
+button{cursor:pointer}
+button:hover{border-color:#048475}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:#08796d;color:white;border-color:transparent}
+table{width:100%;border-collapse:collapse;text-align:left}
+td,th{padding:14px 10px;border-bottom:1px solid #e8edf2}
+th{background:#f3f7fa;color:#50667c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+label input{display:block;width:100%;margin-top:6px}
+fieldset{border:1px solid #dae3ea;margin:15px 0}
+input[type=number]{width:125px}
