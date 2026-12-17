@@ -18,6 +18,15 @@ app.whenReady().then(() => {
   const actions = require('./database.cjs')(
     path.join(app.getPath('userData'), 'salary.sqlite'),
   )
+  actions.export = async (record) => {
+    const { filePath, canceled } =
+      await require('electron').dialog.showSaveDialog(win, {
+        defaultPath: record.title.replace(/[\\/:*?"<>|]/g, '_') + '.xlsx',
+        filters: [{ name: 'Excel', extensions: ['xlsx'] }],
+      })
+    if (!canceled)
+      await require('./workbook.cjs')(record).xlsx.writeFile(filePath)
+  }
   ipcMain.handle('salary', (event, method, payload) => {
     if (
       event.senderFrame !== win.webContents.mainFrame ||

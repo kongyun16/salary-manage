@@ -201,6 +201,7 @@ async function saveBatch() {
               ) / 100
             ).toFixed(2)
           }}</b
+        ><button @click="api.invoke('export', snapshot())">导出 Excel</button
         ><button class="primary" @click="saveBatch">保存到历史记录</button>
       </div>
     </section>
@@ -214,7 +215,12 @@ async function saveBatch() {
             {{
               (record.items.reduce((sum, r) => sum + r.due, 0) / 100).toFixed(2)
             }}</b
+          ><button
+            class="primary"
+            @click="api.invoke('export', JSON.parse(JSON.stringify(record)))"
           >
+            导出 Excel
+          </button>
         </div>
         <details>
           <summary>查看明细</summary>
